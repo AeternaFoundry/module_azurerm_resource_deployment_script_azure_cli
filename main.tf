@@ -46,5 +46,15 @@ resource "azurerm_resource_deployment_script_azure_cli" "resource_deployment_scr
       name = storage_account.value.name
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
