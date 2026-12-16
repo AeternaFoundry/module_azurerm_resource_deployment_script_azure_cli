@@ -115,6 +115,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.resource_deployment_script_azure_clis : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.resource_deployment_script_azure_clis : (
         v.command_line == null || (length(v.command_line) > 0)
       )
     ])
@@ -126,7 +134,7 @@ EOT
         v.cleanup_preference == null || (contains(["Always", "OnExpiration", "OnSuccess"], v.cleanup_preference))
       )
     ])
-    error_message = "must be one of: Always, OnExpiration, OnSuccess"
+    error_message = "must be one of: \"Always\", \"OnExpiration\", \"OnSuccess\""
   }
   validation {
     condition = alltrue([
@@ -174,7 +182,15 @@ EOT
         v.identity == null || (contains(["UserAssigned"], v.identity.type))
       )
     ])
-    error_message = "must be one of: UserAssigned"
+    error_message = "must be one of: \"UserAssigned\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.resource_deployment_script_azure_clis : (
+        v.identity == null || (alltrue([for x in v.identity.identity_ids : can(regex("^(/[^/]+/[^/]+)+$", x))]))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -216,6 +232,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
